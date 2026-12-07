@@ -1,0 +1,14 @@
+{
+  "about": "Every STUDIO X product, its ports and colours. tools/new_product.py reads and updates this. Two STUDIO X programs must run on the same computer at once, so ports must never repeat.",
+  "nextPort": 47302,
+  "reservedPorts": [47231, 47232, 47233, 47242, 47243, 47252, 47253, 47262, 47263, 47272, 47273, 47282, 47283, 47292, 47293, 47299],
+  "reservedNote": "47252-47293 are held for PHM, CSM and HPM (built in other chats) until their real ports are copied here from their handovers. 47262 = OBM's second test instance, 47299 = fake Gumroad server in tests.",
+  "products": [
+    {"word": "POS", "name": "STUDIO X POS", "long": "Point of Sale", "port": 47232, "lanPort": 47233, "accent": "#0F9D8A", "colours": "Navy #1B3A53 -> #0D1F2E, teal X stroke #12B8A0", "status": "selling", "gumroad": "https://studioxpos.gumroad.com"},
+    {"word": "OBM", "name": "STUDIO X OBM", "long": "Online Business Manager", "port": 47242, "lanPort": 47243, "accent": "#7C4DDB", "colours": "Royal purple #4C2A85 -> #24123F, lilac X stroke #B79CFF", "status": "v1.0.0 – platform base of this kit", "gumroad": "https://studioxpos.gumroad.com/l/OBM"},
+    {"word": "FF", "name": "Fine Fair POS", "long": "Fine Fair POS (one shop's own POS)", "port": 47231, "lanPort": null, "accent": null, "status": "custom build for Fine Fair, v2.4.2+"},
+    {"word": "PHM", "name": "STUDIO X PHM", "long": "Pharmacy Manager", "port": null, "lanPort": null, "accent": null, "extraComputers": "Counters", "status": "in progress (other chat) – copy ports and colours here from its handover"},
+    {"word": "CSM", "name": "STUDIO X CSM", "long": "Clothing Store Manager", "port": null, "lanPort": null, "accent": null, "colours": "Charcoal & gold, logo 'Stitched X'", "extraComputers": "Tills", "price": "$50", "gumroad": "https://studioxpos.gumroad.com/l/CSM", "status": "in progress (other chat) – copy ports here from its handover"},
+    {"word": "HPM", "name": "STUDIO X HPM", "long": "Hotel POS Manager", "port": null, "lanPort": null, "accent": null, "colours": "Burgundy + champagne, logo 'G' (three stars above the X)", "extraComputers": "Terminals", "price": "$50", "gumroad": "https://studioxpos.gumroad.com/l/HPM", "status": "in progress (other chat) – copy ports here from its handover"}
+  ]
+}

@@ -1,0 +1,51 @@
+const H = require('./h.js'); const { ENV, KEY } = require('./t_obm.js');
+const OUT = '/home/claude/obm/covers/shots/';
+const ev = (pg, f, a) => pg.evaluate(f, a);
+(async () => {
+  const dir = H.fresh('shots');
+  const app = await H.start('./sxobm', dir, 47242, ENV);
+  const b = await require('playwright').chromium.launch();
+  const ctx = await b.newContext({viewport:{width:1440, height:900}, deviceScaleFactor:2}); const pg = await ctx.newPage();
+  pg.on('pageerror', e => console.log('ERR', e.message));
+  await pg.goto('http://127.0.0.1:47242/');
+  await pg.waitForSelector('#actKey'); await pg.fill('#actKey', KEY); await pg.click('#actBtn'); await pg.waitForSelector('#actCont'); await pg.click('#actCont');
+  await pg.waitForSelector('#suShop'); await pg.fill('#suShop', 'Main Street Market'); await pg.fill('#suName', 'Alex Morgan'); await pg.fill('#suUser', 'admin');
+  await pg.fill('#suPass', 'admin123'); await pg.fill('#suPass2', 'admin123'); await pg.check('#suLegal'); await pg.click('text=Save and continue'); await pg.waitForSelector('#suGot'); await pg.check('#suGot'); await pg.click('text=Continue'); await pg.waitForSelector('#app:not(.hidden)');
+  await ev(pg, () => loadDemo()); await H.sleep(1500);
+  await require('./usd.js')(pg); await pg.reload(); await H.sleep(1200); if (!(await pg.$('#app:not(.hidden)'))) await H.login(pg, 'admin', 'admin123'); await H.sleep(800);
+  const shot = async (name, clip) => { await ev(pg, () => { $('toast').className = ''; }); await H.sleep(350); await pg.screenshot({path:OUT + name + '.png', clip}); };
+  const modal = async name => { const bx = await pg.$('#modal2:not(.hidden) .modal-box') || await pg.$('#modal:not(.hidden) .modal-box'); await ev(pg, () => { $('toast').className = ''; }); await H.sleep(350); await bx.screenshot({path:OUT + name + '.png'}); };
+  await ev(pg, () => go('dashboard')); await shot('dashboard');
+  await ev(pg, () => { OF.st = 'open'; go('orders'); }); await shot('orders');
+  await ev(pg, () => { TABS.cod = 'out'; go('cod'); }); await shot('cod');
+  await ev(pg, () => { TABS.reports = 'pl'; RF.r = 'month'; go('reports'); }); await shot('pl');
+  await ev(pg, () => { TABS.reports = 'sales'; RF.r = '30d'; go('reports'); }); await shot('sales');
+  await ev(pg, () => go('customers')); await shot('customers');
+  await ev(pg, () => { TABS.products = 'list'; go('products'); }); await shot('products');
+  await ev(pg, () => { TABS.couriers = 'list'; go('couriers'); }); await shot('couriers');
+  // settlement with every kind of result
+  await ev(pg, () => { const c = DB.couriers[0]; settlementForm(null, c.id); sfAddOutstanding(); SF.lines = SF.lines.slice(0, 7); SF.lines[2].collected = r2(SF.lines[2].collected - 5); sfMatch(SF.lines[2]); SF.lines[4].fee = 3.5; SF.lines.splice(5, 1); sfAddCode('C700999'); SF.lines[SF.lines.length - 1].collected = 24.5; sfMatch(SF.lines[SF.lines.length - 1]); sfDraw(); $('sfRef').value = 'INV-SP-2291'; });
+  await modal('settlement'); await ev(pg, () => closeModal());
+  const o = await ev(pg, () => DB.orders.find(o => o.status === 'shipped' && o.tracking && o.items.length > 1 && o.pay === 'cod').id);
+  await ev(pg, id => orderView(id), o); await modal('orderview');
+  await ev(pg, id => msgBox(id, 'shipped'), o); await modal('message'); await ev(pg, () => { closeModal2(); closeModal(); });
+  // order form with the red warning
+  const risky = await ev(pg, () => DB.orders.find(o => deliveryRisk(ordersByPhone(o.phone)).risky).phone);
+  await ev(pg, () => orderForm()); await pg.fill('#ofPhone', risky); await ev(pg, () => ofPhoneCheck());
+  await pg.fill('#ofItemQ', 'Floral'); await H.sleep(200); await pg.keyboard.press('Enter'); await pg.fill('#ofItemQ', 'Tote'); await H.sleep(200); await pg.keyboard.press('Enter'); await H.sleep(200);
+  await ev(pg, () => { const s = $('ofCourier'); s.value = DB.couriers[1].id; ED.o.courierId = s.value; ofShipSuggest(true); $('ofItemQ').blur(); });
+  await modal('orderform'); { const bx = await pg.$('#modal .modal-box'); const bb = await bx.boundingBox(); await pg.screenshot({path:OUT + 'orderform-top.png', clip:{x:bb.x, y:bb.y, width:bb.width, height:Math.min(bb.height, 666)}}); } await ev(pg, () => { ED = null; closeModal(); });
+  // documents
+  await ev(pg, id => { DB.settings.label.size = 't100x150'; orderDocs('label', [id]); }, o); await H.sleep(600); await modal('label');
+  const fr = pg.frameLocator('#pvFrame'); await fr.locator('.lbl').first().screenshot({path:OUT + 'label-clean.png'});
+  await ev(pg, () => closeModal2());
+  await ev(pg, id => { DB.settings.label.size = 'a4-4'; orderDocs('label', DB.orders.filter(o => o.status === 'shipped').slice(0, 4).map(o => o.id)); }, o); await H.sleep(600); await modal('labels-a4');
+  await ev(pg, () => closeModal2());
+  await ev(pg, id => orderDocs('invoice', [id]), o); await H.sleep(600); await modal('invoice'); await ev(pg, () => closeModal2());
+  const cid = await ev(pg, () => DB.customers.map(c => [c.id, custOrders(c.id).length]).sort((a, b) => b[1] - a[1])[0][0]);
+  await ev(pg, id => custView(id), cid); await modal('customer'); await ev(pg, () => closeModal());
+  await ev(pg, () => productView(DB.products[0].id)); await modal('product'); await ev(pg, () => closeModal());
+  await ev(pg, () => { TABS.settings = 'msgs'; go('settings'); }); await shot('settings-msgs');
+  await ev(pg, () => { go('orders'); OF.st = 'toship'; refresh(); DB.orders.filter(o => o.status === 'packed' || o.status === 'ready').slice(0, 4).forEach(o => OF.sel.add(o.id)); refresh(); }); await shot('orders-bulk');
+  await b.close(); await app.stop(); await H.done();
+})();

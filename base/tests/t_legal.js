@@ -1,0 +1,27 @@
+const H = require('./h.js');
+const S = '/tmp/claude-0/sxobm-tests/';
+(async () => {
+  const app = await H.start('./sxobm-store', H.fresh('legal')); const pg = await H.page(app);
+  const errs = []; pg.on('pageerror', e => errs.push(e.message));
+  await pg.setViewportSize({width:1280, height:900});
+  await pg.waitForSelector('#suShop');
+  await pg.fill('#suShop', 'Legal Shop'); await pg.fill('#suName', 'Owner'); await pg.fill('#suPass', 'admin123'); await pg.fill('#suPass2', 'admin123');
+  await pg.click('text=Save and continue'); await H.sleep(500);
+  H.check(/agree/.test(await pg.textContent('#suErr')), 'setup needs the agreement ticked: ' + await pg.textContent('#suErr'));
+  await pg.click('#login >> text=Licence agreement'); await H.sleep(400);
+  H.check((await pg.textContent('#modalBox')).includes('End-User Licence Agreement'), 'licence agreement opens from setup');
+  await pg.screenshot({path: S + 'legal-eula.png'});
+  await pg.click('#modalBox button:has-text("Privacy policy")'); await H.sleep(400);
+  H.check((await pg.textContent('#modalBox')).includes('Privacy Policy'), 'switches to the privacy policy');
+  await pg.screenshot({path: S + 'legal-privacy.png'});
+  await pg.click('#modalBox button:has-text("Close")');
+  await pg.check('#suLegal'); await pg.click('text=Save and continue'); await pg.waitForSelector('#suGot');
+  await pg.check('#suGot'); await pg.click('text=Continue'); await pg.waitForSelector('#app:not(.hidden)');
+  const acc = await pg.evaluate(() => DB.settings.legalAccepted);
+  H.check(acc && acc.version === '1.0' && acc.by === 'admin', 'acceptance recorded: ' + JSON.stringify(acc));
+  await pg.evaluate(() => go('about')); await H.sleep(300);
+  await pg.click('#main >> text=Read >> nth=1'); await H.sleep(300);
+  H.check((await pg.textContent('#modalBox')).includes('Privacy Policy'), 'About → Privacy policy opens');
+  H.check(!errs.length, 'no page errors ' + errs.join('|'));
+  await app.stop(); await H.done();
+})();
